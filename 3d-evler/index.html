@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Bamberg'e yakın evler, 3D</title>
-<meta name="claude:search" content="Almanya'da satılık on ucuz evin 3 boyutlu inceleme sayfası. Evler Bamberg'e yol mesafesine göre sarı tabela şeklinde sıralanır; her model döndürülür, çatısı kaldırılır, ölçüleri ve parsel sınırı gösterilir. Yanında ilan fotoğrafı, fiyat ve dikkat notları bulunur. 3D house viewer, real estate model gallery.">
+<meta name="claude:search" content="Almanya'da satılık on ucuz evin 3 boyutlu inceleme sayfası. Evler Bamberg'e yol mesafesine göre sarı tabela şeklinde sıralanır; her model döndürülür, çatısı kaldırılır, kat kat (bodrum, giriş kat, 1. kat, çatı katı) açılıp odaları ve metrekareleri incelenir, ölçüleri ve parsel sınırı gösterilir. Yanında ilan fotoğrafı, fiyat ve dikkat notları bulunur. 3D house viewer, floor plan, rooms by floor, real estate model gallery.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -17,6 +17,8 @@ nav{display:flex;gap:10px;overflow-x:auto;padding:6px max(16px,3vw) 16px;scroll-
 .sign b{display:block;font-size:20px}.sign[aria-current=true]{background:#111;color:var(--sign);border-color:var(--sign);box-shadow:0 0 0 2px #111}
 :root[data-theme=dark] .sign[aria-current=true]{background:#000}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#kat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:0 max(16px,3vw) 12px}#kat div{display:flex;flex-wrap:wrap;gap:6px}#kat button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}#kat button[aria-pressed=true]{background:#0b4aa2;border-color:#0b4aa2;color:#fff}#kat p{margin:0;color:var(--mut);font-size:15px;flex:1 1 260px}
+.odalar{margin:26px 0 0}.odalar h3{margin:0 0 4px}.odalar>p{margin:0 0 12px;color:var(--mut)}.odalar>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 28px}.odalar h4{margin:0;font-size:17px;border-bottom:2px solid var(--ink);padding-bottom:3px}.odalar ul{list-style:none;margin:0;padding:0}.odalar li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}.odalar li span{white-space:nowrap;color:var(--mut)}
 #stage{position:relative;height:min(68vh,720px);min-height:400px;background:#a9cfe6;overflow:hidden}
 #stage canvas{display:block;width:100%;height:100%;outline-offset:-4px}
 #wait{position:absolute;inset:0;display:grid;place-items:center;color:#14181c;font-size:18px;text-align:center;padding:20px}
@@ -38,10 +40,11 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,3vw) 40px;color:va
 </style></head><body>
 <header><h1>Bamberg'e yakın evler</h1><p>10 müsait ev, arabayla yol mesafesine göre yakından uzağa</p></header>
 <nav id="list" aria-label="Evler"></nav>
+<div id="kat"><div role="group" aria-label="Kat seçimi"></div><p aria-live="polite"></p></div>
 <div id="stage"><div id="wait">3D model yükleniyor…</div>
 <div class="bar" id="views"></div><div class="bar" id="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div><div class="bar" id="tog"></div></div>
 <main id="info"></main>
-<footer><p>Modeller fotoğraf ve parsel haritalarından oranlanarak çizildi, mimari ölçüm değildir. Fotoğrafta görünmeyen cepheler penceresiz bırakıldı ve iç oda planı çizilmedi, çünkü ilanlarda yok. Ağaçlar ve komşu evler yalnızca çevreyi göstermek içindir.</p>
+<footer><p>Modeller fotoğraf ve parsel haritalarından oranlanarak çizildi, mimari ölçüm değildir. Yalnızca Sonnenstein ve Hamersleben ilanlarında kat planı var. Diğer evlerin odaları iç fotoğraflardan ve oda sayısından tahmin edildi, bu yüzden metrekareleri ~ işaretiyle yazıldı. Eşyalar odanın ne olduğunu göstermek için kondu. Fotoğrafta görünmeyen cephelerin çoğu penceresiz bırakıldı. Ağaçlar ve komşu evler yalnızca çevreyi göstermek içindir.</p>
 <p>Pembe figür 1,75 m boyundadır. Mesafeler Bamberg merkezden ilçe veya posta kodu merkezine ölçüldü. İlan bilgileri 23 Aralık 2026 tarihlidir. Harita görüntüleri ilanlardan alınmıştır (Sachsen-Anhalt: © GeoBasis-DE / LVermGeo, dl-de/by-2-0).</p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -50,7 +53,7 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,3vw) 40px;color:va
 const $ = i => document.getElementById(i), stage = $('stage'), nf = n => n.toLocaleString('tr-TR'), m1 = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 $('list').innerHTML = EVLER.map((e, i) => `<button class="sign" data-i="${i}"><b>${e.ad}</b>${e.km} km · ${nf(e.fiyat)} €</button>`).join('');
 const VIEWS = [['Fotoğraf açısı', null], ['Ön', 0], ['Sağ', 90], ['Arka', 180], ['Sol', -90], ['Üst', 'top']];
-const TOG = [['cati', 'Çatıyı kaldır', false], ['olcu', 'Ölçüler', true], ['parsel', 'Parsel', true], ['cevre', 'Çevre', true]];
+const TOG = [['cati', 'Çatıyı kaldır', false], ['olcu', 'Ölçüler', true], ['parsel', 'Parsel', true], ['cevre', 'Çevre', true], ['ad', 'Oda adları', true]];
 const on = Object.fromEntries(TOG.map(t => [t[0], t[2]]));
 $('views').innerHTML = VIEWS.map((v, i) => `<button data-v="${i}">${v[0]}</button>`).join('');
 $('tog').innerHTML = TOG.map(t => `<button id="t-${t[0]}" aria-pressed="${t[2]}">${t[1]}</button>`).join('');
@@ -58,9 +61,9 @@ const info = e => { $('info').innerHTML = `<section><h2>${e.ad}</h2><p class="ad
 <div class="fig"><div><b>${nf(e.fiyat)} €</b><span>peşin fiyat</span></div><div><b>${e.km} km</b><span>${Math.floor(e.dk / 60) ? Math.floor(e.dk / 60) + ' sa ' : ''}${e.dk % 60} dk, kuş uçuşu ${e.kus} km</span></div><div><b>${e.ev} m²</b><span>ev, ${e.oda} oda</span></div><div><b>${nf(e.arsa)} m²</b><span>arsa</span></div></div>
 <div class="uyari"><h3>Dikkat</h3>${e.dikkat}</div>
 <dl><dt>Durum</dt><dd>${e.durum}</dd><dt>Model ölçüsü</dt><dd>Yaklaşık ${m1(e.olcu[0])} m cephe, ${m1(e.olcu[1])} m derinlik, ${m1(e.olcu[2])} m yükseklik${e.olcuNot ? '. ' + e.olcuNot : ''}</dd><dt>Model güveni</dt><dd>${e.guven}. Kaynak: ${e.kaynak}</dd><dt>Görünmeyen yerler</dt><dd>${e.gorunmeyen}</dd></dl>
-<a class="go" href="https://www.cheaphomesgermany.de/objekte-immobilien/${e.url}">İlanı aç</a></section>
+<a class="go" href="https://www.cheaphomesgermany.de/objekte-immobilien/${e.url}">İlanı aç</a>${e.katlar ? `<div class="odalar"><h3>Odalar</h3><p>${e.odaNot}</p><div>${e.katlar.map(k => `<div><h4>${k.ad}</h4><ul>${k.list.map(o => `<li>${o[0]}<span>${k.kesin ? '' : '~'}${o[1]} m²</span></li>`).join('')}</ul></div>`).join('')}</div></div>` : ''}</section>
 <section class="foto"><figure><img src="foto/${e.id}.jpg" alt="${e.ad} evinin ilan fotoğrafı"><figcaption>İlan fotoğrafı, modelle karşılaştırmak için</figcaption></figure>${e.id === 'ruhla' ? '' : `<figure><img src="foto/${e.id}-2.jpg" alt="${e.ad} ${e.id === 'greussen' ? 'yan cephesi' : 'parsel haritası'}"><figcaption>${e.id === 'greussen' ? 'Yan cephe' : 'Parsel haritası'}</figcaption></figure>`}</section>`; };
-let api = null;
+let api = null, kat = null;
 const ghost = self.THREE && new THREE.MeshBasicMaterial({ color: '#ffd21f', transparent: true, opacity: .55, depthTest: false });
 if (!self.THREE || !THREE.OrbitControls) $('wait').textContent = '3D kütüphanesi yüklenemedi. Sayfayı yenile.';
 else try {
@@ -76,30 +79,39 @@ else try {
   const draw = () => { q = 0; clear(); R.render(sc, cam); }, ask = () => { if (!q) q = requestAnimationFrame(draw); }; ctl.addEventListener('change', ask);
   const label = (p, t, x, y, z) => { const c = document.createElement('canvas'); c.width = 256; c.height = 80; const g = c.getContext('2d'); g.fillStyle = '#e0115f'; g.beginPath(); g.rect(8, 8, 240, 64); g.fill(); g.fillStyle = '#fff'; g.font = '700 46px "Barlow Semi Condensed",Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 128, 42); const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, sizeAttenuation: false, fog: false })); s.scale.set(.105, .033, 1); s.position.set(x, y, z); s.renderOrder = 9; p.add(s); };
   const line = (p, a, b) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), o = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, A.distanceTo(B), 6), new THREE.MeshBasicMaterial({ color: '#e0115f' })); o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); p.add(o); };
+  const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0); R.localClippingEnabled = true;
   const build = e => {
+    MASS.length = 0; const kats = [];
     const root = new THREE.Group(), cev = grp(root), par = grp(root), dim = grp(root), g = {};
-    const S = { ry: 0, zemin: 'cim', dim: null, cev, evin: k => g[k ? 'm' : 'e'] || (g[k ? 'm' : 'e'] = grp(root, 0, 0, 0, k ? 0 : S.ry)), get cevEv() { return g.c || (g.c = grp(cev, 0, 0, 0, S.ry)); },
+    const S = { ry: 0, zemin: 'cim', dim: null, cev, kat: K => kats.push(K), evin: k => g[k ? 'm' : 'e'] || (g[k ? 'm' : 'e'] = grp(root, 0, 0, 0, k ? 0 : S.ry)), get cevEv() { return g.c || (g.c = grp(cev, 0, 0, 0, S.ry)); },
       plot(pts) { const n = pts.length; pts.forEach((a, i) => { const b = pts[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), o = box(par, flat('#ffd21f'), L + .14, .14, .14, (a[0] + b[0]) / 2, .05, (a[1] + b[1]) / 2); o.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); const u = new THREE.Mesh(o.geometry, ghost); u.position.copy(o.position); u.rotation.copy(o.rotation); u.renderOrder = 5; par.add(u); }); par.userData.pts = pts; } };
-    e.kur(S);
+    e.kur(S); root.updateMatrixWorld(true); const ev = S.evin(); for (const K of kats) gecitler(ev, K); MASS.forEach(orme); const katlar = kats.map(K => ({ ...odaKur(ev, K), kesin: K.kesin })); e.katlar = katlar;
     const gr = new THREE.Mesh(new THREE.CircleGeometry(200, 48), ground(S.zemin)); gr.geometry.attributes.uv.array.forEach((v, i, a) => a[i] = v * 400); gr.rotation.x = -Math.PI / 2; gr.position.y = -.03; gr.receiveShadow = true; root.add(gr);
     const [w, d, h] = e.olcu, o = S.dim || [0, 0, S.ry], G = grp(dim, o[0], 0, o[1], o[2]), x = w / 2, z = d / 2, k = 1;
     line(G, [-x, .15, z + k], [x, .15, z + k]); label(G, m1(w) + ' m', 0, .6, z + k); line(G, [x + k, .15, -z], [x + k, .15, z]); label(G, m1(d) + ' m', x + k, .6, 0); line(G, [-x - .7, 0, z + .4], [-x - .7, h, z + .4]); label(G, m1(h) + ' m', -x - .7, h * .55, z + .4);
-    person(grp(root, 0, 0, 0, S.ry), S.dim && e.id === 'greussen' ? 3.6 : Math.min(x * .55, 4), (S.dim && e.id === 'greussen' ? 0 : e.id === 'ebeleben' ? 7 : z) + 1.9);
-    const trees = []; root.traverse(t => { if (t.userData.tree) trees.push(t); }); return { root, cev, par, dim, ry: S.ry, e, trees };
+    const kisi = grp(root, 0, 0, 0, S.ry); person(kisi, S.dim && e.id === 'greussen' ? 3.6 : Math.min(x * .55, 4), (S.dim && e.id === 'greussen' ? 0 : e.id === 'ebeleben' ? 7 : z) + 1.9);
+    const trees = []; root.traverse(t => { if (t.userData.tree) trees.push(t); }); return { root, cev, par, dim, kisi, katlar, ry: S.ry, e, trees };
   };
   const cache = {};
-  const apply = () => { if (!cur) return; cur.cev.visible = on.cevre; cur.par.visible = on.parsel; cur.dim.visible = on.olcu; cur.root.traverse(o => { if (o.userData.roof) o.visible = !on.cati; }); ask(); };
-  const look = (v) => { const e = cur.e, [w, d, h] = e.olcu; let az = v, el = 14; if (v === null) [az, el] = e.aci; if (v === 'cati') { az = e.aci[0]; el = 44; } const top = v === 'top'; if (top) { az = 0; el = 88; }
+  const secili = () => cur && cur.katlar.find(k => k.key === kat);
+  const apply = () => { if (!cur) return; const K = secili(); cur.cev.visible = on.cevre && !K; cur.kisi.visible = !K; cur.par.visible = on.parsel; cur.dim.visible = on.olcu && !K; cur.root.traverse(o => { if (o.userData.roof) o.visible = !on.cati && !K; });
+    for (const k of cur.katlar) { k.g.visible = !K || k === K; k.et.visible = k === K && on.ad; for (const c of k.kapak) c.visible = k === K; }
+    if (K) plane.constant = K.cut; for (const m of [glass, ...Object.values(memo)]) { m.clippingPlanes = K ? [plane] : []; m.clipShadows = true; }
+    for (const [k] of TOG) $('t-' + k).hidden = k === 'parsel' ? !cur.par.userData.pts : (k === 'ad') === !K; ask(); };
+  const look = (v) => { const e = cur.e, [w, d, h] = e.olcu; let az = v, el = 14; if (v === null) [az, el] = e.aci; const K = secili(); if (v === 'cati') { az = e.aci[0]; el = 44; } if (K && v !== 'top') { if (v === 'kat') az = e.aci[0] * .5; el = 54; } const yan = !!K && v === 'kat' && cam.aspect < 1 && K.en > K.boy * 1.4; if (yan) az = 90; const top = v === 'top'; if (top) { az = 0; el = 88; }
     const span = Math.max(w * (v === 90 || v === -90 ? .75 : 1), d, h * 1.5), t = Math.tan(cam.fov * Math.PI / 360), D = Math.max((span * .5 + 2.6) / (t * Math.min(1.5, cam.aspect)), (h * .5 + 2.6) / t) + Math.min(w, d) * .5 + (top ? 9 : 2), a = az * Math.PI / 180 + cur.ry, b = el * Math.PI / 180, c = e.id === 'greussen' ? [0, -4] : [0, 0];
-    ctl.target.set(c[0], h * .42, c[1]); cam.position.set(c[0] + D * Math.cos(b) * Math.sin(a), h * .42 + D * Math.sin(b), c[1] + D * Math.cos(b) * Math.cos(a)); ctl.update(); ask(); };
-  api = { show(e) { if (cur) sc.remove(cur.root); cur = cache[e.id] || (cache[e.id] = build(e)); sc.add(cur.root); const a = cur.ry - .75; sun.position.set(Math.sin(a) * 38, 40, Math.cos(a) * 38); $('t-parsel').hidden = !cur.par.userData.pts; apply(); look(null); }, look, apply, zoom(f) { cam.position.sub(ctl.target).multiplyScalar(f).add(ctl.target); ctl.update(); ask(); }, turn(a, b) { const s = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)); s.theta += a; s.phi = Math.min(ctl.maxPolarAngle, Math.max(.05, s.phi + b)); cam.position.setFromSpherical(s).add(ctl.target); ctl.update(); ask(); } };
-  const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; R.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur && Math.abs(was - cam.aspect) > .15) look(null); draw(); }); ro.observe(stage); cam.aspect = stage.clientWidth / stage.clientHeight;
+    const m = K && K.orta, py = K && K.key === 'cati' ? 2.5 : 1.5, DK = K && (Math.max((yan ? K.boy : K.en) * .5 + py, 0) / (t * Math.min(2.2, cam.aspect)) > ((yan ? K.en : K.boy) * .42 + py) / t ? ((yan ? K.boy : K.en) * .5 + py) / (t * Math.min(2.2, cam.aspect)) : ((yan ? K.en : K.boy) * .42 + py) / t) + (yan ? K.en : K.boy) * .35 + 1, d0 = K ? DK : D, T = K ? [m.x, K.y + .5, m.z] : [c[0], h * .42, c[1]];
+    ctl.target.set(...T); cam.position.set(T[0] + d0 * Math.cos(b) * Math.sin(a), T[1] + d0 * Math.sin(b), T[2] + d0 * Math.cos(b) * Math.cos(a)); ctl.update(); ask(); };
+  api = { show(e) { if (cur) sc.remove(cur.root); cur = cache[e.id] || (cache[e.id] = build(e)); sc.add(cur.root); const a = cur.ry - .75; sun.position.set(Math.sin(a) * 38, 40, Math.cos(a) * 38); if (!secili()) kat = null; apply(); look(kat ? 'kat' : null); }, look, apply, zoom(f) { cam.position.sub(ctl.target).multiplyScalar(f).add(ctl.target); ctl.update(); ask(); }, turn(a, b) { const s = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)); s.theta += a; s.phi = Math.min(ctl.maxPolarAngle, Math.max(.05, s.phi + b)); cam.position.setFromSpherical(s).add(ctl.target); ctl.update(); ask(); } };
+  const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; R.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur && Math.abs(was - cam.aspect) > .15) look(secili() ? 'kat' : null); draw(); }); ro.observe(stage); cam.aspect = stage.clientWidth / stage.clientHeight;
   R.domElement.addEventListener('keydown', ev => { const k = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[ev.key]; if (k) { ev.preventDefault(); api.turn(...k); } });
 } catch (x) { console.error(x); const w = $('wait') || stage.appendChild(Object.assign(document.createElement('div'), { id: 'wait' })); w.textContent = 'Bu tarayıcı 3D görüntüyü açamadı. Fotoğraflar ve bilgiler aşağıda.'; }
-const show = i => { const e = EVLER[i]; document.querySelectorAll('.sign').forEach((b, j) => { b.setAttribute('aria-current', j === i); if (j === i) { const n = $('list'); n.scrollLeft = b.offsetLeft - n.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; } }); info(e); api?.show(e); };
+const show = i => { const e = EVLER[i]; document.querySelectorAll('.sign').forEach((b, j) => { b.setAttribute('aria-current', j === i); if (j === i) { const n = $('list'); n.scrollLeft = b.offsetLeft - n.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; } }); api?.show(e); info(e); katBar(e); };
+const katBar = e => { $('kat').hidden = !e.katlar; if (!e.katlar) return; $('kat').firstChild.innerHTML = [['', 'Tüm ev'], ...e.katlar.map(k => [k.key, k.ad])].map(([k, a]) => `<button data-k="${k}" aria-pressed="${(kat || '') === k}">${a}</button>`).join(''); $('kat').lastChild.textContent = kat ? (e.katlar.find(k => k.key === kat).kesin ? 'Oda düzeni ilandaki kat planından.' : 'Oda düzeni tahmini, ayrıntısı aşağıda.') : 'Odaları görmek için bir kat seç.'; };
 const route = () => show(Math.max(0, EVLER.findIndex(e => e.id === location.hash.slice(1))));
 $('list').addEventListener('click', ev => { const b = ev.target.closest('.sign'); if (!b) return; const id = EVLER[b.dataset.i].id; if (location.hash.slice(1) === id) route(); else location.hash = id; });
-$('views').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) api?.look(VIEWS[b.dataset.v][1]); });
+$('kat').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; kat = b.dataset.k || null; const e = EVLER.find(e => e.id === location.hash.slice(1)) || EVLER[0]; katBar(e); $('kat').querySelector(`[data-k="${kat || ''}"]`).focus(); api?.apply(); api?.look(kat ? 'kat' : null); });
+$('views').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) api?.look(kat && VIEWS[b.dataset.v][1] === null ? 'kat' : VIEWS[b.dataset.v][1]); });
 for (const [k] of TOG) $('t-' + k).addEventListener('click', ev => { on[k] = !on[k]; ev.currentTarget.setAttribute('aria-pressed', on[k]); api?.apply(); if (k === 'cati') api?.look(on.cati ? 'cati' : null); });
 $('zin').onclick = () => api?.zoom(.8); $('zout').onclick = () => api?.zoom(1.25);
 addEventListener('hashchange', route); route();
