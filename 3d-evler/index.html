@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Bamberg'e yakın evler, 3D</title>
+<meta name="claude:search" content="Almanya'da satılık on ucuz evin 3 boyutlu inceleme sayfası. Evler Bamberg'e yol mesafesine göre sarı tabela şeklinde sıralanır; her model döndürülür, çatısı kaldırılır, ölçüleri ve parsel sınırı gösterilir. Yanında ilan fotoğrafı, fiyat ve dikkat notları bulunur. 3D house viewer, real estate model gallery.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181c);--ink:light-dark(#14181c,#f1f3f2);--mut:light-dark(#4d565c,#b3bcc0);--line:light-dark(#d5d9da,#343b41);--sign:#ffd21f;--blue:light-dark(#0b4aa2,#8db8ff);--panel:light-dark(#fff,#1d2328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.sign b,.fig b{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{padding:18px max(16px,3vw) 12px;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline}
+h1{font-size:clamp(28px,4vw,40px)}header p{margin:0;color:var(--mut)}
+nav{display:flex;gap:10px;overflow-x:auto;padding:6px max(16px,3vw) 16px;scroll-padding-inline:16px}
+.sign{flex:none;background:var(--sign);color:#111;border:2px solid #111;border-radius:7px;padding:7px 14px 6px;text-align:left;font:500 14px/1.25 Barlow,sans-serif;cursor:pointer;box-shadow:0 0 0 2px var(--sign);min-height:58px;margin:2px}
+.sign b{display:block;font-size:20px}.sign[aria-current=true]{background:#111;color:var(--sign);border-color:var(--sign);box-shadow:0 0 0 2px #111}
+:root[data-theme=dark] .sign[aria-current=true]{background:#000}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#stage{position:relative;height:min(68vh,720px);min-height:400px;background:#a9cfe6;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;outline-offset:-4px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#14181c;font-size:18px;text-align:center;padding:20px}
+.bar{position:absolute;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.bar>*{pointer-events:auto}
+#views{left:12px;top:12px;right:70px}#tog{left:12px;right:12px;bottom:12px}#zoom{right:12px;top:12px;flex-direction:column}
+.bar button{min-height:44px;min-width:44px;padding:0 13px;border:0;border-radius:6px;background:#fffffff0;color:#14181c;font:600 15px Barlow,sans-serif;cursor:pointer}
+.bar button[aria-pressed=true]{background:#0b4aa2;color:#fff}.bar button:hover{box-shadow:inset 0 0 0 2px #0b4aa2}
+main{padding:26px max(16px,3vw) 44px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 44px;max-width:1320px;margin:auto}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:21px;margin-bottom:6px}
+.adr{color:var(--mut);margin:4px 0 16px}
+.fig{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px 18px;border-block:2px solid var(--ink);padding:12px 0;margin-bottom:18px}
+.fig b{display:block;font-size:28px}.fig span{color:var(--mut);font-size:14px}
+.uyari{background:var(--sign);color:#111;padding:14px 16px;border-radius:7px;margin:0 0 18px}.uyari h3{margin-bottom:3px}
+dl{margin:0;display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px 14px}dt{color:var(--mut)}dd{margin:0}
+.foto{display:grid;gap:12px;align-content:start}figure{margin:0}img{display:block;width:100%;max-height:440px;object-fit:contain;background:light-dark(#eceeee,#1d2328);border-radius:6px}figcaption{font-size:14px;color:var(--mut);margin-top:5px}
+a{color:var(--blue)}.go{display:inline-block;margin-top:18px;background:#0b4aa2;color:#fff;font-weight:600;padding:11px 18px;border-radius:6px;text-decoration:none}
+footer{border-top:1px solid var(--line);padding:22px max(16px,3vw) 40px;color:var(--mut)}footer p{max-width:80ch;margin:0 auto 8px 0}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh}.fig{grid-template-columns:repeat(2,1fr)}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}.bar button{padding:0 10px;font-size:14px}}
+</style></head><body>
+<header><h1>Bamberg'e yakın evler</h1><p>10 müsait ev, arabayla yol mesafesine göre yakından uzağa</p></header>
+<nav id="list" aria-label="Evler"></nav>
+<div id="stage"><div id="wait">3D model yükleniyor…</div>
+<div class="bar" id="views"></div><div class="bar" id="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div><div class="bar" id="tog"></div></div>
+<main id="info"></main>
+<footer><p>Modeller fotoğraf ve parsel haritalarından oranlanarak çizildi, mimari ölçüm değildir. Fotoğrafta görünmeyen cepheler penceresiz bırakıldı ve iç oda planı çizilmedi, çünkü ilanlarda yok. Ağaçlar ve komşu evler yalnızca çevreyi göstermek içindir.</p>
+<p>Pembe figür 1,75 m boyundadır. Mesafeler Bamberg merkezden ilçe veya posta kodu merkezine ölçüldü. İlan bilgileri 23 Aralık 2026 tarihlidir. Harita görüntüleri ilanlardan alınmıştır (Sachsen-Anhalt: © GeoBasis-DE / LVermGeo, dl-de/by-2-0).</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="motor.js"></script><script src="evler.js"></script>
+<script>{
+const $ = i => document.getElementById(i), stage = $('stage'), nf = n => n.toLocaleString('tr-TR'), m1 = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+$('list').innerHTML = EVLER.map((e, i) => `<button class="sign" data-i="${i}"><b>${e.ad}</b>${e.km} km · ${nf(e.fiyat)} €</button>`).join('');
+const VIEWS = [['Fotoğraf açısı', null], ['Ön', 0], ['Sağ', 90], ['Arka', 180], ['Sol', -90], ['Üst', 'top']];
+const TOG = [['cati', 'Çatıyı kaldır', false], ['olcu', 'Ölçüler', true], ['parsel', 'Parsel', true], ['cevre', 'Çevre', true]];
+const on = Object.fromEntries(TOG.map(t => [t[0], t[2]]));
+$('views').innerHTML = VIEWS.map((v, i) => `<button data-v="${i}">${v[0]}</button>`).join('');
+$('tog').innerHTML = TOG.map(t => `<button id="t-${t[0]}" aria-pressed="${t[2]}">${t[1]}</button>`).join('');
+const info = e => { $('info').innerHTML = `<section><h2>${e.ad}</h2><p class="adr">${e.adres}, ${e.eyalet}</p>
+<div class="fig"><div><b>${nf(e.fiyat)} €</b><span>peşin fiyat</span></div><div><b>${e.km} km</b><span>${Math.floor(e.dk / 60) ? Math.floor(e.dk / 60) + ' sa ' : ''}${e.dk % 60} dk, kuş uçuşu ${e.kus} km</span></div><div><b>${e.ev} m²</b><span>ev, ${e.oda} oda</span></div><div><b>${nf(e.arsa)} m²</b><span>arsa</span></div></div>
+<div class="uyari"><h3>Dikkat</h3>${e.dikkat}</div>
+<dl><dt>Durum</dt><dd>${e.durum}</dd><dt>Model ölçüsü</dt><dd>Yaklaşık ${m1(e.olcu[0])} m cephe, ${m1(e.olcu[1])} m derinlik, ${m1(e.olcu[2])} m yükseklik${e.olcuNot ? '. ' + e.olcuNot : ''}</dd><dt>Model güveni</dt><dd>${e.guven}. Kaynak: ${e.kaynak}</dd><dt>Görünmeyen yerler</dt><dd>${e.gorunmeyen}</dd></dl>
+<a class="go" href="https://www.cheaphomesgermany.de/objekte-immobilien/${e.url}">İlanı aç</a></section>
+<section class="foto"><figure><img src="foto/${e.id}.jpg" alt="${e.ad} evinin ilan fotoğrafı"><figcaption>İlan fotoğrafı, modelle karşılaştırmak için</figcaption></figure>${e.id === 'ruhla' ? '' : `<figure><img src="foto/${e.id}-2.jpg" alt="${e.ad} ${e.id === 'greussen' ? 'yan cephesi' : 'parsel haritası'}"><figcaption>${e.id === 'greussen' ? 'Yan cephe' : 'Parsel haritası'}</figcaption></figure>`}</section>`; };
+let api = null;
+const ghost = self.THREE && new THREE.MeshBasicMaterial({ color: '#ffd21f', transparent: true, opacity: .55, depthTest: false });
+if (!self.THREE || !THREE.OrbitControls) $('wait').textContent = '3D kütüphanesi yüklenemedi. Sayfayı yenile.';
+else try {
+  const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false }); R.outputEncoding = THREE.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setPixelRatio(Math.min(2, devicePixelRatio));
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#a9cfe6').convertSRGBToLinear(); sc.fog = new THREE.Fog(sc.background, 70, 190);
+  const cam = new THREE.PerspectiveCamera(38, 1, .3, 400), ctl = new THREE.OrbitControls(cam, R.domElement);
+  R.domElement.tabIndex = 0; R.domElement.setAttribute('aria-label', 'Döndürülebilir 3D ev modeli. Ok tuşlarıyla döndür.'); stage.prepend(R.domElement); $('wait').remove();
+  sc.add(new THREE.HemisphereLight('#dcecf8', '#8a8266', .85)); const sun = new THREE.DirectionalLight('#fff0d6', 1.15); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 130 }); sc.add(sun, sun.target);
+  ctl.maxPolarAngle = Math.PI / 2 - .03; ctl.minDistance = 5; ctl.maxDistance = 95; ctl.enableZoom = false; ctl.panSpeed = .7;
+  R.domElement.addEventListener('pointerdown', () => ctl.enableZoom = true); stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') ctl.enableZoom = false; });
+  let cur = null, q = 0; // Kamerayla ev arasına giren ağaçları gizle
+  const clear = () => { if (!cur) return; const v = ctl.target.clone().sub(cam.position), D = v.length(), p = new THREE.Vector3(); v.normalize(); for (const t of cur.trees) { t.getWorldPosition(p).setY(ctl.target.y).sub(cam.position); const k = p.dot(v), off = Math.sqrt(Math.max(0, p.lengthSq() - k * k)); t.visible = !(k < D - 1 && off < 3 + D * .28); } };
+  const draw = () => { q = 0; clear(); R.render(sc, cam); }, ask = () => { if (!q) q = requestAnimationFrame(draw); }; ctl.addEventListener('change', ask);
+  const label = (p, t, x, y, z) => { const c = document.createElement('canvas'); c.width = 256; c.height = 80; const g = c.getContext('2d'); g.fillStyle = '#e0115f'; g.beginPath(); g.rect(8, 8, 240, 64); g.fill(); g.fillStyle = '#fff'; g.font = '700 46px "Barlow Semi Condensed",Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 128, 42); const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, sizeAttenuation: false, fog: false })); s.scale.set(.105, .033, 1); s.position.set(x, y, z); s.renderOrder = 9; p.add(s); };
+  const line = (p, a, b) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), o = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, A.distanceTo(B), 6), new THREE.MeshBasicMaterial({ color: '#e0115f' })); o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); p.add(o); };
+  const build = e => {
+    const root = new THREE.Group(), cev = grp(root), par = grp(root), dim = grp(root), g = {};
+    const S = { ry: 0, zemin: 'cim', dim: null, cev, evin: k => g[k ? 'm' : 'e'] || (g[k ? 'm' : 'e'] = grp(root, 0, 0, 0, k ? 0 : S.ry)), get cevEv() { return g.c || (g.c = grp(cev, 0, 0, 0, S.ry)); },
+      plot(pts) { const n = pts.length; pts.forEach((a, i) => { const b = pts[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), o = box(par, flat('#ffd21f'), L + .14, .14, .14, (a[0] + b[0]) / 2, .05, (a[1] + b[1]) / 2); o.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); const u = new THREE.Mesh(o.geometry, ghost); u.position.copy(o.position); u.rotation.copy(o.rotation); u.renderOrder = 5; par.add(u); }); par.userData.pts = pts; } };
+    e.kur(S);
+    const gr = new THREE.Mesh(new THREE.CircleGeometry(200, 48), ground(S.zemin)); gr.geometry.attributes.uv.array.forEach((v, i, a) => a[i] = v * 400); gr.rotation.x = -Math.PI / 2; gr.position.y = -.03; gr.receiveShadow = true; root.add(gr);
+    const [w, d, h] = e.olcu, o = S.dim || [0, 0, S.ry], G = grp(dim, o[0], 0, o[1], o[2]), x = w / 2, z = d / 2, k = 1;
+    line(G, [-x, .15, z + k], [x, .15, z + k]); label(G, m1(w) + ' m', 0, .6, z + k); line(G, [x + k, .15, -z], [x + k, .15, z]); label(G, m1(d) + ' m', x + k, .6, 0); line(G, [-x - .7, 0, z + .4], [-x - .7, h, z + .4]); label(G, m1(h) + ' m', -x - .7, h * .55, z + .4);
+    person(grp(root, 0, 0, 0, S.ry), S.dim && e.id === 'greussen' ? 3.6 : Math.min(x * .55, 4), (S.dim && e.id === 'greussen' ? 0 : e.id === 'ebeleben' ? 7 : z) + 1.9);
+    const trees = []; root.traverse(t => { if (t.userData.tree) trees.push(t); }); return { root, cev, par, dim, ry: S.ry, e, trees };
+  };
+  const cache = {};
+  const apply = () => { if (!cur) return; cur.cev.visible = on.cevre; cur.par.visible = on.parsel; cur.dim.visible = on.olcu; cur.root.traverse(o => { if (o.userData.roof) o.visible = !on.cati; }); ask(); };
+  const look = (v) => { const e = cur.e, [w, d, h] = e.olcu; let az = v, el = 14; if (v === null) [az, el] = e.aci; if (v === 'cati') { az = e.aci[0]; el = 44; } const top = v === 'top'; if (top) { az = 0; el = 88; }
+    const span = Math.max(w * (v === 90 || v === -90 ? .75 : 1), d, h * 1.5), t = Math.tan(cam.fov * Math.PI / 360), D = Math.max((span * .5 + 2.6) / (t * Math.min(1.5, cam.aspect)), (h * .5 + 2.6) / t) + Math.min(w, d) * .5 + (top ? 9 : 2), a = az * Math.PI / 180 + cur.ry, b = el * Math.PI / 180, c = e.id === 'greussen' ? [0, -4] : [0, 0];
+    ctl.target.set(c[0], h * .42, c[1]); cam.position.set(c[0] + D * Math.cos(b) * Math.sin(a), h * .42 + D * Math.sin(b), c[1] + D * Math.cos(b) * Math.cos(a)); ctl.update(); ask(); };
+  api = { show(e) { if (cur) sc.remove(cur.root); cur = cache[e.id] || (cache[e.id] = build(e)); sc.add(cur.root); const a = cur.ry - .75; sun.position.set(Math.sin(a) * 38, 40, Math.cos(a) * 38); $('t-parsel').hidden = !cur.par.userData.pts; apply(); look(null); }, look, apply, zoom(f) { cam.position.sub(ctl.target).multiplyScalar(f).add(ctl.target); ctl.update(); ask(); }, turn(a, b) { const s = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)); s.theta += a; s.phi = Math.min(ctl.maxPolarAngle, Math.max(.05, s.phi + b)); cam.position.setFromSpherical(s).add(ctl.target); ctl.update(); ask(); } };
+  const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; R.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur && Math.abs(was - cam.aspect) > .15) look(null); draw(); }); ro.observe(stage); cam.aspect = stage.clientWidth / stage.clientHeight;
+  R.domElement.addEventListener('keydown', ev => { const k = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[ev.key]; if (k) { ev.preventDefault(); api.turn(...k); } });
+} catch (x) { console.error(x); const w = $('wait') || stage.appendChild(Object.assign(document.createElement('div'), { id: 'wait' })); w.textContent = 'Bu tarayıcı 3D görüntüyü açamadı. Fotoğraflar ve bilgiler aşağıda.'; }
+const show = i => { const e = EVLER[i]; document.querySelectorAll('.sign').forEach((b, j) => { b.setAttribute('aria-current', j === i); if (j === i) { const n = $('list'); n.scrollLeft = b.offsetLeft - n.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; } }); info(e); api?.show(e); };
+const route = () => show(Math.max(0, EVLER.findIndex(e => e.id === location.hash.slice(1))));
+$('list').addEventListener('click', ev => { const b = ev.target.closest('.sign'); if (!b) return; const id = EVLER[b.dataset.i].id; if (location.hash.slice(1) === id) route(); else location.hash = id; });
+$('views').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) api?.look(VIEWS[b.dataset.v][1]); });
+for (const [k] of TOG) $('t-' + k).addEventListener('click', ev => { on[k] = !on[k]; ev.currentTarget.setAttribute('aria-pressed', on[k]); api?.apply(); if (k === 'cati') api?.look(on.cati ? 'cati' : null); });
+$('zin').onclick = () => api?.zoom(.8); $('zout').onclick = () => api?.zoom(1.25);
+addEventListener('hashchange', route); route();
+}</script></body></html>
