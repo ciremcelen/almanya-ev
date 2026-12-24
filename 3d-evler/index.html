@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Bamberg'e yakın evler, 3D</title>
-<meta name="claude:search" content="Almanya'da satılık on ucuz evin 3 boyutlu inceleme sayfası. Evler Bamberg'e yol mesafesine göre sarı tabela şeklinde sıralanır; her model döndürülür, çatısı kaldırılır, kat kat (bodrum, giriş kat, 1. kat, çatı katı) açılıp odaları ve metrekareleri incelenir, ölçüleri ve parsel sınırı gösterilir. Yanında ilan fotoğrafı, fiyat ve dikkat notları bulunur. 3D house viewer, floor plan, rooms by floor, real estate model gallery.">
+<meta name="claude:search" content="Almanya'da satılık on ucuz evin haritalı ve 3 boyutlu inceleme sayfası. Açılışta Almanya haritası, Bamberg çevresinde kuş uçuşu uzaklık halkaları ve sarı tabelalı evler görünür; tabelaya dokununca evin modeli açılır. her model döndürülür, çatısı kaldırılır, kat kat (bodrum, giriş kat, 1. kat, çatı katı) açılıp odaları ve metrekareleri incelenir, ölçüleri ve parsel sınırı gösterilir. Yanında ilan fotoğrafı, fiyat ve dikkat notları bulunur. 3D house viewer, floor plan, rooms by floor, map view, real estate model gallery.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -10,6 +10,20 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
 h1,h2,h3,.sign b,.fig b{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+#mapbtn{margin-left:auto;align-self:center;min-height:44px;display:inline-flex;align-items:center;background:#0b4aa2;color:#fff;font-weight:600;padding:0 18px;border-radius:6px;text-decoration:none}
+#map,.mini{--su:light-dark(#a9cfe6,#0f2533);--dis:light-dark(#e3e7e8,#1d242a);--de:light-dark(#fff,#333c44);--var:light-dark(#fff0ad,#5a4f22);--sin:light-dark(#8d979c,#75818a);--yazi:light-dark(#4d565c,#c3ccd0);--kir:light-dark(#d10f55,#ff6d9f)}
+#map{position:relative;height:min(76vh,800px);min-height:540px;background:var(--su);overflow:hidden;touch-action:pan-y;cursor:grab}#map.yakin{touch-action:none}
+#map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.u{fill:var(--dis);stroke:var(--dis);stroke-width:2}.e{fill:var(--de);stroke:var(--sin);stroke-width:1}.e.v{fill:var(--var)}.n{fill:none;stroke:light-dark(#7fb4d3,#2f6585);stroke-width:1.5}
+#map path,.mini path{vector-effect:non-scaling-stroke}
+.halka{fill:none;stroke:var(--kir);stroke-width:1.2;stroke-dasharray:5 5;opacity:.75}.hy,.sy,.ey{font:600 13px Barlow,sans-serif;fill:var(--yazi);paint-order:stroke;stroke:var(--de);stroke-width:3px;text-anchor:middle}.hy{fill:var(--kir)}.ey{font-size:14px;opacity:.85}
+.s{fill:var(--yazi)}.ip{stroke:light-dark(#111,#f1f3f2);stroke-width:1.4;fill:none}.nk{fill:#ffd21f;stroke:#111;stroke-width:2;cursor:pointer}.hat{stroke:var(--kir);stroke-width:3.5}.bam{fill:var(--kir);stroke:#fff;stroke-width:2.5}
+.pin{position:absolute;background:var(--sign);color:#111;border:2px solid #111;border-radius:6px;padding:3px 9px;font-size:13px;line-height:1.2;text-decoration:none;min-height:44px;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}.pin b{font:700 17px/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif}.pin:hover,.pin.on{background:#111;color:var(--sign);z-index:2}
+.pin i{font-style:normal}@media(max-width:499px){.pin i{display:none}.pin{padding:3px 7px}.pin b{font-size:15px}}
+#mz{right:12px;top:12px;flex-direction:column;align-items:flex-end}#mz button{background:#fff;border:2px solid #14181c}
+#mapnot{padding:14px max(16px,3vw) 26px;margin:0;color:var(--mut);max-width:90ch}
+.mini{display:block;background:var(--su);border-radius:6px;overflow:hidden}.mini svg{display:block;width:100%;height:auto;max-height:460px}.mini text{font:700 30px "Barlow Semi Condensed","Arial Narrow",sans-serif;fill:light-dark(#111,#fff);paint-order:stroke;stroke:var(--de);stroke-width:7px}.mini .km{fill:var(--kir)}
 header{padding:18px max(16px,3vw) 12px;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline}
 h1{font-size:clamp(28px,4vw,40px)}header p{margin:0;color:var(--mut)}
 nav{display:flex;gap:10px;overflow-x:auto;padding:6px max(16px,3vw) 16px;scroll-padding-inline:16px}
@@ -38,17 +52,20 @@ a{color:var(--blue)}.go{display:inline-block;margin-top:18px;background:#0b4aa2;
 footer{border-top:1px solid var(--line);padding:22px max(16px,3vw) 40px;color:var(--mut)}footer p{max-width:80ch;margin:0 auto 8px 0}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh}.fig{grid-template-columns:repeat(2,1fr)}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}.bar button{padding:0 10px;font-size:14px}}
 </style></head><body>
-<header><h1>Bamberg'e yakın evler</h1><p>10 müsait ev, arabayla yol mesafesine göre yakından uzağa</p></header>
+<header><h1>Bamberg'e yakın evler</h1><p>10 müsait ev, arabayla yol mesafesine göre yakından uzağa</p><a id="mapbtn" href="#harita" hidden>Haritaya dön</a></header>
 <nav id="list" aria-label="Evler"></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="taban"></g></defs></svg>
+<section id="harita" aria-label="Evlerin haritası"><div id="map"><svg id="msvg" aria-hidden="true"></svg><div id="pins"></div><div class="bar" id="mz"><button data-z="de">Almanya</button><button data-z="ev">Evlere yaklaş</button><button data-z="+" aria-label="Haritayı yakınlaştır">+</button><button data-z="-" aria-label="Haritayı uzaklaştır">−</button></div></div>
+<p id="mapnot">Bir evin tabelasına dokun, 3D modeli ve bilgileri açılsın. Pembe halkalar Bamberg'den kuş uçuşu uzaklığı gösterir. Yakınlaştırınca haritayı sürükleyebilirsin. Yukarıdaki listede yazan mesafeler ise araba yoludur.</p></section>
 <div id="kat"><div role="group" aria-label="Kat seçimi"></div><p aria-live="polite"></p></div>
 <div id="stage"><div id="wait">3D model yükleniyor…</div>
 <div class="bar" id="views"></div><div class="bar" id="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div><div class="bar" id="tog"></div></div>
 <main id="info"></main>
 <footer><p>Modeller fotoğraf ve parsel haritalarından oranlanarak çizildi, mimari ölçüm değildir. Yalnızca Sonnenstein ve Hamersleben ilanlarında kat planı var. Diğer evlerin odaları iç fotoğraflardan ve oda sayısından tahmin edildi, bu yüzden metrekareleri ~ işaretiyle yazıldı. Eşyalar odanın ne olduğunu göstermek için kondu. Fotoğrafta görünmeyen cephelerin çoğu penceresiz bırakıldı. Ağaçlar ve komşu evler yalnızca çevreyi göstermek içindir.</p>
-<p>Pembe figür 1,75 m boyundadır. Mesafeler Bamberg merkezden ilçe veya posta kodu merkezine ölçüldü. İlan bilgileri 23 Aralık 2026 tarihlidir. Harita görüntüleri ilanlardan alınmıştır (Sachsen-Anhalt: © GeoBasis-DE / LVermGeo, dl-de/by-2-0).</p></footer>
+<p>Pembe figür 1,75 m boyundadır. Mesafeler Bamberg merkezden ilçe veya posta kodu merkezine ölçüldü. Harita noktaları da aynı merkezleri gösterir, evin tam adresini değil. Harita verisi: Natural Earth. İlan bilgileri 23 Aralık 2026 tarihlidir. Harita görüntüleri ilanlardan alınmıştır (Sachsen-Anhalt: © GeoBasis-DE / LVermGeo, dl-de/by-2-0).</p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="motor.js"></script><script src="evler.js"></script>
+<script src="motor.js"></script><script src="evler.js"></script><script src="harita.js"></script>
 <script>{
 const $ = i => document.getElementById(i), stage = $('stage'), nf = n => n.toLocaleString('tr-TR'), m1 = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 $('list').innerHTML = EVLER.map((e, i) => `<button class="sign" data-i="${i}"><b>${e.ad}</b>${e.km} km · ${nf(e.fiyat)} €</button>`).join('');
@@ -57,12 +74,44 @@ const TOG = [['cati', 'Çatıyı kaldır', false], ['olcu', 'Ölçüler', true],
 const on = Object.fromEntries(TOG.map(t => [t[0], t[2]]));
 $('views').innerHTML = VIEWS.map((v, i) => `<button data-v="${i}">${v[0]}</button>`).join('');
 $('tog').innerHTML = TOG.map(t => `<button id="t-${t[0]}" aria-pressed="${t[2]}">${t[1]}</button>`).join('');
+// --- Harita: km birimli, Bamberg (0,0) ---
+const evli = new Set(EVLER.map(e => e.eyalet));
+$('taban').innerHTML = `<path class="u" d="${HARITA.ulke}"/>${HARITA.eyalet.map(s => `<path class="e${evli.has(s.ad) ? ' v' : ''}" d="${s.d}"/>`).join('')}<path class="n" d="${HARITA.nehir}"/>`;
+const mini = e => { const [x, y] = HARITA.ev[e.id], sag = x > 40; return `<a class="mini" href="#harita" aria-label="${e.ad} ve Bamberg haritada, kuş uçuşu ${e.kus} km. Haritayı aç"><svg viewBox="-375 -595 710 910" aria-hidden="true"><use href="#taban"/><path class="hat" d="M0 0L${x} ${y}"/><circle class="bam" r="11"/><circle class="nk" cx="${x}" cy="${y}" r="12"/><text x="0" y="46" text-anchor="middle">Bamberg</text><text x="${x + (sag ? 22 : -22)}" y="${y - 4}" text-anchor="${sag ? 'start' : 'end'}">${e.ad}</text><text class="km" x="${x + (sag ? 22 : -22)}" y="${y + 28}" text-anchor="${sag ? 'start' : 'end'}">${e.kus} km</text></svg></a>`; };
+const map = $('map'), msvg = $('msvg'), pins = $('pins'), KUTU = { de: [-372, -588, 326, 302], ev: [-48, -275, 134, 30] };
+let gor = null, sec = 'de', acik = null; // gor: {x, y merkez km, k px/km}
+pins.innerHTML = EVLER.map(e => `<a class="pin" id="p-${e.id}" href="#${e.id}"><b>${e.ad}</b><span><i>kuş uçuşu </i>${e.kus} km</span></a>`).join('');
+const sigdir = z => { const [a, b, c, d] = KUTU[z], w = map.clientWidth, h = map.clientHeight, pay = z === 'ev' ? w < 500 ? 225 : 340 : 20; sec = z; gor = { x: (a + c) / 2, y: (b + d) / 2, k: Math.min((w - pay) / (c - a), (h - 30) / (d - b)) }; };
+const ciz = () => {
+  const w = map.clientWidth, h = map.clientHeight; if (!w || $('harita').hidden) return; if (!gor || sec) sigdir(sec || 'de');
+  const { x, y, k } = gor, X = v => w / 2 + (v - x) * k, Y = v => h / 2 + (v - y) * k; map.classList.toggle('yakin', sec !== 'de');
+  const N = EVLER.map(e => { const p = HARITA.ev[e.id], q = $('p-' + e.id); return { e, q, x: X(p[0]), y: Y(p[1]), w: q.offsetWidth, h: q.offsetHeight }; }), gorunur = N.filter(n => n.x > -10 && n.x < w + 10 && n.y > -10 && n.y < h + 10);
+  // tabelalar iki sütunda, noktaların solunda ve sağında; aralarında en az 6 px
+  const L = [...gorunur].sort((a, b) => a.x - b.x), yari = Math.ceil(L.length / 2), sutun = [L.slice(0, yari), L.slice(yari)], enSol = Math.min(...L.map(n => n.x)), enSag = Math.max(...L.map(n => n.x)), ust = w < 700 ? 8 : 12;
+  sutun.forEach((S, sag) => { S.sort((a, b) => a.y - b.y); let alt = ust; const tav = sag ? 212 : ust; alt = sag ? Math.max(ust, w < 900 ? tav : ust) : ust; for (const n of S) { n.py = Math.max(alt, n.y - n.h / 2); alt = n.py + n.h + 6; } let son = h - 8; for (const n of [...S].reverse()) { n.py = Math.min(n.py, son - n.h); son = n.py - 6; }
+    for (const n of S) n.px = sag ? Math.min(w - n.w - 8, enSag + 34) : Math.max(8, enSol - 34 - n.w); });
+  for (const n of N) { n.q.hidden = !gorunur.includes(n); if (!n.q.hidden) n.q.style.cssText = `left:${n.px}px;top:${n.py}px`; n.q.classList.toggle('on', acik === n.e.id); }
+  const a = N.find(n => n.e.id === acik), buyuk = k > 1.35;
+  msvg.innerHTML = `<g transform="translate(${w / 2 - x * k} ${h / 2 - y * k}) scale(${k})"><use href="#taban"/></g>` +
+    [50, 100, 150, 200, 250].map(d => `<circle class="halka" cx="${X(0)}" cy="${Y(0)}" r="${d * k}"/>`).join('') + [100, 200].concat(buyuk ? [50, 150, 250] : []).map(d => `<text class="hy" x="${X(d * .6)}" y="${Y(d * .8) + 4}">${d} km</text>`).join('') +
+    HARITA.sehir.filter(s => buyuk || !s[3]).map(s => `<circle class="s" cx="${X(s[1])}" cy="${Y(s[2])}" r="2.5"/><text class="sy" x="${X(s[1])}" y="${Y(s[2]) - 7}">${s[0]}</text>`).join('') +
+    (a ? `<path class="hat" d="M${X(0)} ${Y(0)}L${a.x} ${a.y}"/>` : '') + gorunur.map(n => { const sag = n.px > n.x, u = sag ? n.px : n.px + n.w; return `<path class="ip" d="M${n.x} ${n.y}L${u} ${n.py + n.h / 2}"/>`; }).join('') +
+    `<circle class="bam" cx="${X(0)}" cy="${Y(0)}" r="8"/><text class="hy" style="font-size:16px" x="${X(0)}" y="${Y(0) + 25}">Bamberg</text>` + gorunur.map(n => `<circle class="nk" data-id="${n.e.id}" cx="${n.x}" cy="${n.y}" r="${acik === n.e.id ? 9 : 6.5}"/>`).join('');
+};
+const yakin = f => { sec = null; gor.k = Math.min(6, Math.max(.45, gor.k * f)); ciz(); };
+$('mz').addEventListener('click', ev => { const z = ev.target.closest('button')?.dataset.z; if (!z) return; if (KUTU[z]) { sec = z; ciz(); } else { if (sec === 'de' && z === '+') { const [a, b, c, d] = KUTU.ev; gor.x = (a + c) / 2; gor.y = (b + d) / 2; } yakin(z === '+' ? 1.4 : 1 / 1.4); } });
+for (const [t, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) map.addEventListener(t, ev => { const id = ev.target.dataset?.id || ev.target.closest('.pin')?.id.slice(2); if (!id || ev.pointerType === 'touch') return; const y = v ? id : null; if (y !== acik && !(ev.buttons)) { acik = y; ciz(); } });
+msvg.addEventListener('click', ev => { const id = ev.target.dataset.id; if (id) location.hash = id; });
+let tut = null; map.addEventListener('pointerdown', ev => { if (ev.target.closest('.pin,.bar,.nk') || (ev.pointerType === 'touch' && sec === 'de')) return; tut = [ev.clientX, ev.clientY]; map.setPointerCapture(ev.pointerId); });
+map.addEventListener('pointermove', ev => { if (!tut) return; const dx = ev.clientX - tut[0], dy = ev.clientY - tut[1]; if (!dx && !dy) return; tut = [ev.clientX, ev.clientY]; sec = null; gor.x = Math.max(-420, Math.min(420, gor.x - dx / gor.k)); gor.y = Math.max(-620, Math.min(340, gor.y - dy / gor.k)); ciz(); });
+for (const t of ['pointerup', 'pointercancel']) map.addEventListener(t, () => tut = null);
+const mapRo = new ResizeObserver(ciz); mapRo.observe(map); document.fonts?.ready.then(() => ciz());
 const info = e => { $('info').innerHTML = `<section><h2>${e.ad}</h2><p class="adr">${e.adres}, ${e.eyalet}</p>
 <div class="fig"><div><b>${nf(e.fiyat)} €</b><span>peşin fiyat</span></div><div><b>${e.km} km</b><span>${Math.floor(e.dk / 60) ? Math.floor(e.dk / 60) + ' sa ' : ''}${e.dk % 60} dk, kuş uçuşu ${e.kus} km</span></div><div><b>${e.ev} m²</b><span>ev, ${e.oda} oda</span></div><div><b>${nf(e.arsa)} m²</b><span>arsa</span></div></div>
 <div class="uyari"><h3>Dikkat</h3>${e.dikkat}</div>
 <dl><dt>Durum</dt><dd>${e.durum}</dd><dt>Model ölçüsü</dt><dd>Yaklaşık ${m1(e.olcu[0])} m cephe, ${m1(e.olcu[1])} m derinlik, ${m1(e.olcu[2])} m yükseklik${e.olcuNot ? '. ' + e.olcuNot : ''}</dd><dt>Model güveni</dt><dd>${e.guven}. Kaynak: ${e.kaynak}</dd><dt>Görünmeyen yerler</dt><dd>${e.gorunmeyen}</dd></dl>
 <a class="go" href="https://www.cheaphomesgermany.de/objekte-immobilien/${e.url}">İlanı aç</a>${e.katlar ? `<div class="odalar"><h3>Odalar</h3><p>${e.odaNot}</p><div>${e.katlar.map(k => `<div><h4>${k.ad}</h4><ul>${k.list.map(o => `<li>${o[0]}<span>${k.kesin ? '' : '~'}${o[1]} m²</span></li>`).join('')}</ul></div>`).join('')}</div></div>` : ''}</section>
-<section class="foto"><figure><img src="foto/${e.id}.jpg" alt="${e.ad} evinin ilan fotoğrafı"><figcaption>İlan fotoğrafı, modelle karşılaştırmak için</figcaption></figure>${e.id === 'ruhla' ? '' : `<figure><img src="foto/${e.id}-2.jpg" alt="${e.ad} ${e.id === 'greussen' ? 'yan cephesi' : 'parsel haritası'}"><figcaption>${e.id === 'greussen' ? 'Yan cephe' : 'Parsel haritası'}</figcaption></figure>`}</section>`; };
+<section class="foto"><figure>${mini(e)}<figcaption>Almanya içindeki yeri. Bamberg'e kuş uçuşu ${e.kus} km, arabayla ${e.km} km. Bütün evleri görmek için haritaya dokun.</figcaption></figure><figure><img src="foto/${e.id}.jpg" alt="${e.ad} evinin ilan fotoğrafı"><figcaption>İlan fotoğrafı, modelle karşılaştırmak için</figcaption></figure>${e.id === 'ruhla' ? '' : `<figure><img src="foto/${e.id}-2.jpg" alt="${e.ad} ${e.id === 'greussen' ? 'yan cephesi' : 'parsel haritası'}"><figcaption>${e.id === 'greussen' ? 'Yan cephe' : 'Parsel haritası'}</figcaption></figure>`}</section>`; };
 let api = null, kat = null;
 const ghost = self.THREE && new THREE.MeshBasicMaterial({ color: '#ffd21f', transparent: true, opacity: .55, depthTest: false });
 if (!self.THREE || !THREE.OrbitControls) $('wait').textContent = '3D kütüphanesi yüklenemedi. Sayfayı yenile.';
@@ -103,16 +152,16 @@ else try {
     const m = K && K.orta, py = K && K.key === 'cati' ? 2.5 : 1.5, DK = K && (Math.max((yan ? K.boy : K.en) * .5 + py, 0) / (t * Math.min(2.2, cam.aspect)) > ((yan ? K.en : K.boy) * .42 + py) / t ? ((yan ? K.boy : K.en) * .5 + py) / (t * Math.min(2.2, cam.aspect)) : ((yan ? K.en : K.boy) * .42 + py) / t) + (yan ? K.en : K.boy) * .35 + 1, d0 = K ? DK : D, T = K ? [m.x, K.y + .5, m.z] : [c[0], h * .42, c[1]];
     ctl.target.set(...T); cam.position.set(T[0] + d0 * Math.cos(b) * Math.sin(a), T[1] + d0 * Math.sin(b), T[2] + d0 * Math.cos(b) * Math.cos(a)); ctl.update(); ask(); };
   api = { show(e) { if (cur) sc.remove(cur.root); cur = cache[e.id] || (cache[e.id] = build(e)); sc.add(cur.root); const a = cur.ry - .75; sun.position.set(Math.sin(a) * 38, 40, Math.cos(a) * 38); if (!secili()) kat = null; apply(); look(kat ? 'kat' : null); }, look, apply, zoom(f) { cam.position.sub(ctl.target).multiplyScalar(f).add(ctl.target); ctl.update(); ask(); }, turn(a, b) { const s = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)); s.theta += a; s.phi = Math.min(ctl.maxPolarAngle, Math.max(.05, s.phi + b)); cam.position.setFromSpherical(s).add(ctl.target); ctl.update(); ask(); } };
-  const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; R.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur && Math.abs(was - cam.aspect) > .15) look(secili() ? 'kat' : null); draw(); }); ro.observe(stage); cam.aspect = stage.clientWidth / stage.clientHeight;
+  const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w) return; R.setSize(w, h, false); const was = cam.aspect; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur && Math.abs(was - cam.aspect) > .15) look(secili() ? 'kat' : null); draw(); }); ro.observe(stage); cam.aspect = stage.clientWidth / stage.clientHeight || 1;
   R.domElement.addEventListener('keydown', ev => { const k = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[ev.key]; if (k) { ev.preventDefault(); api.turn(...k); } });
 } catch (x) { console.error(x); const w = $('wait') || stage.appendChild(Object.assign(document.createElement('div'), { id: 'wait' })); w.textContent = 'Bu tarayıcı 3D görüntüyü açamadı. Fotoğraflar ve bilgiler aşağıda.'; }
-const show = i => { const e = EVLER[i]; document.querySelectorAll('.sign').forEach((b, j) => { b.setAttribute('aria-current', j === i); if (j === i) { const n = $('list'); n.scrollLeft = b.offsetLeft - n.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; } }); api?.show(e); info(e); katBar(e); };
+const show = i => { const e = EVLER[i]; for (const k of ['stage', 'info', 'mapbtn']) $(k).hidden = !e; $('harita').hidden = !!e; if (!e) $('kat').hidden = true; document.querySelectorAll('.sign').forEach((b, j) => { b.setAttribute('aria-current', j === i); if (j === i) { const n = $('list'); n.scrollLeft = b.offsetLeft - n.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; } }); if (!e) { acik = null; ciz(); return; } api?.show(e); info(e); katBar(e); };
 const katBar = e => { $('kat').hidden = !e.katlar; if (!e.katlar) return; $('kat').firstChild.innerHTML = [['', 'Tüm ev'], ...e.katlar.map(k => [k.key, k.ad])].map(([k, a]) => `<button data-k="${k}" aria-pressed="${(kat || '') === k}">${a}</button>`).join(''); $('kat').lastChild.textContent = kat ? (e.katlar.find(k => k.key === kat).kesin ? 'Oda düzeni ilandaki kat planından.' : 'Oda düzeni tahmini, ayrıntısı aşağıda.') : 'Odaları görmek için bir kat seç.'; };
-const route = () => show(Math.max(0, EVLER.findIndex(e => e.id === location.hash.slice(1))));
+const route = () => { show(EVLER.findIndex(e => e.id === location.hash.slice(1))); };
 $('list').addEventListener('click', ev => { const b = ev.target.closest('.sign'); if (!b) return; const id = EVLER[b.dataset.i].id; if (location.hash.slice(1) === id) route(); else location.hash = id; });
 $('kat').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; kat = b.dataset.k || null; const e = EVLER.find(e => e.id === location.hash.slice(1)) || EVLER[0]; katBar(e); $('kat').querySelector(`[data-k="${kat || ''}"]`).focus(); api?.apply(); api?.look(kat ? 'kat' : null); });
 $('views').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) api?.look(kat && VIEWS[b.dataset.v][1] === null ? 'kat' : VIEWS[b.dataset.v][1]); });
 for (const [k] of TOG) $('t-' + k).addEventListener('click', ev => { on[k] = !on[k]; ev.currentTarget.setAttribute('aria-pressed', on[k]); api?.apply(); if (k === 'cati') api?.look(on.cati ? 'cati' : null); });
 $('zin').onclick = () => api?.zoom(.8); $('zout').onclick = () => api?.zoom(1.25);
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); }); route();
 }</script></body></html>
