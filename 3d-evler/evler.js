@@ -156,7 +156,7 @@ const EVLER = [
   } },
 { id: 'ovelguenne', odaNot: 'Tahmin. 16 oda dört daireye eşit dağıtıldı. D1, D2, D3 ve D4 daireleri gösterir, soldan sağa numaralandı. Fotoğraflarda yalnızca birkaç oda ve merdivenli mutfak var. Kazan dairesinin yeri belli değil.', ad: 'Ovelgünne', eyalet: 'Sachsen-Anhalt', km: 371, dk: 213, kus: 251, fiyat: 22000, oda: 16, ev: 287, arsa: 721, adres: 'Ovelgünner Bahnhofstraße 5, 39365 Eilsleben OT Ovelgünne', url: 'ovelguenne-ovelguenner-bahnhofstrasse-5',
   olcu: [30, 8.6, 7.4], guven: 'Yüksek', kaynak: 'Cephe fotoğrafı ve ölçek çubuklu parsel haritası', gorunmeyen: 'Arka (avlu) cephe, girişler, garaj ayrıntısı', aci: [14, 9],
-  durum: 'Dört daire. Kapsamlı tadilat gerekiyor, bir bölümde çatı kısmen açık, içi boşaltılmamış.', dikkat: 'Çatının hangi bölümünün açık olduğu fotoğrafta görünmüyor, modelde çatı sağlam çizildi. Taksit seçeneği yok.',
+  durum: 'Dört daire. Kapsamlı tadilat gerekiyor, bir bölümde çatı kısmen açık, içi boşaltılmamış.', dikkat: 'Çatının hangi bölümünün açık olduğu fotoğrafta görünmüyor, modelde çatı sağlam çizildi. Taksit yalnızca Kleinanzeigen ilanında yazıyor: 4.900 € peşinat, 50 ay 500 €, toplam 29.900 €. Satıcının sitesinde ev sadece peşin satılık, yazılı teyit iste.',
   kur(S) {
     const pl = plot([[531,127],[696,197],[570,493],[406,421]], 721, [501,300]); S.plot(pl.pts); S.ry = Math.atan2(-.92, -.39); const e = S.evin(), w = plaster('#edd992', .6), T = tiles('#66483c', .12);
     const H = house(e, { w: 30, d: 8.6, h: 3.3, r: 7.4, wall: w, roof: T, floors: [3], chim: [[-9, -.3, .4, '#a59a88'], [-2, -.3, .4, '#a59a88'], [5, -.3, .4, '#a59a88'], [11.5, -.3, .4, '#a59a88']] });
